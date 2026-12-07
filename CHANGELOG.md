@@ -4,6 +4,8 @@ All notable changes to this project are in this file. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 
 - A quick-start prompt at the top of the README. It points Claude at AGENTS.md.
@@ -18,3 +20,7 @@ All notable changes to this project are in this file. The format follows [Keep a
 - `lib/tint-icon.swift` makes a hue-shifted copy of the Claude icon for the launcher.
 - `remove-profile.sh` removes a launcher. With `--purge`, it also removes the profile's directories and the CLI Keychain item, after a typed confirmation.
 - README, AGENTS.md, and this changelog.
+
+[Unreleased]: https://github.com/tommcfarlin/claude-profiles/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/tommcfarlin/claude-profiles/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/tommcfarlin/claude-profiles/releases/tag/v0.1.0
