@@ -15,6 +15,7 @@ LAUNCHER_DIR="$HOME/Applications"
 STATE_DIR="$HOME/Library/Application Support/claude-profiles"
 DRY_RUN=0
 SET_DEFAULT=1
+ICON_HUE=260
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 usage() {
@@ -58,7 +59,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ "$(uname -s)" = "Darwin" ] || die "this script runs only on macOS"
-for tool in swiftc swift codesign; do
+for tool in swiftc swift codesign iconutil; do
   command -v "$tool" >/dev/null 2>&1 || die "$tool not found. Install the Xcode Command Line Tools: xcode-select --install"
 done
 
@@ -80,6 +81,12 @@ run mkdir -p "$APP/Contents/MacOS"
 run cp "$SCRIPT_DIR/router/Info.plist" "$APP/Contents/Info.plist"
 note "Compiling the router (this can take a minute)."
 run swiftc -O -o "$APP/Contents/MacOS/ClaudeRouter" "$SCRIPT_DIR/router/main.swift"
+# Icon: the Claude icon with a hue shift, so the router dialog is easy to tell apart.
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/claude-router.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+run mkdir -p "$APP/Contents/Resources"
+run swift "$SCRIPT_DIR/lib/tint-icon.swift" /Applications/Claude.app "$WORK/AppIcon.iconset" "$ICON_HUE"
+run iconutil -c icns "$WORK/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
 run codesign --force --sign - "$APP"
 run "$LSREGISTER" -f "$APP"
 
