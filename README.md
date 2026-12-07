@@ -43,7 +43,7 @@ The scripts do not change `/Applications/Claude.app`. They build a small launche
    ```
 
 3. Open "Claude Work" from Spotlight or `~/Applications`.
-4. Sign in inside the new window. Use the sign-in code, not the sign-in link. The link can return to the wrong instance, because all instances handle the same `claude://` links.
+4. Sign in inside the new window. Use the sign-in code, not the sign-in link. The link can return to the wrong instance, because all instances handle the same `claude://` links. To send these links to the right instance, install [Claude Router](#send-claude-links-to-the-right-instance-optional).
 
 The script prints each command before it runs it. If the configuration directory or the Electron data directory exists, the profile uses it as it is. The script does not overwrite an existing launcher unless you add `--force`.
 
@@ -71,6 +71,8 @@ The CLI needs its own sign-in for that configuration directory, separate from th
 ## Send claude:// links to the right instance (optional)
 
 Connector sign-ins and some other flows end with a `claude://` link, for example `claude://claude.ai/mcp-auth-callback/sdk?...`. macOS gives each `claude://` link to one Claude instance only, and that is usually the default instance. If you started the flow in another profile, the link goes to the wrong window.
+
+Without the router, you have to quit the other instances every time you connect or reconnect a connector in a profile. With the router, you keep all instances open, and each sign-in goes to the instance that started it. This was tested with a connector reconnect in a second profile while the default instance ran.
 
 Claude Router fixes this. It is a small background app that becomes the handler for `claude://` links. When a link arrives, it does one of three things:
 

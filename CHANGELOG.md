@@ -4,6 +4,8 @@ All notable changes to this project are in this file. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
 ### Added
 
 - Claude Router (`router/`), an optional handler for `claude://` links. It sends each link to the Claude instance that you choose, so connector sign-ins reach the right profile.
@@ -28,6 +30,7 @@ All notable changes to this project are in this file. The format follows [Keep a
 - `remove-profile.sh` removes a launcher. With `--purge`, it also removes the profile's directories and the CLI Keychain item, after a typed confirmation.
 - README, AGENTS.md, and this changelog.
 
-[Unreleased]: https://github.com/tommcfarlin/claude-profiles/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/tommcfarlin/claude-profiles/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/tommcfarlin/claude-profiles/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/tommcfarlin/claude-profiles/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/tommcfarlin/claude-profiles/releases/tag/v0.1.0
