@@ -4,6 +4,11 @@ All notable changes to this project are in this file. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- A quick-start prompt at the top of the README. It points Claude at AGENTS.md.
+- AGENTS.md setup steps for cloning, prerequisites, and a config dir that other programs already use.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

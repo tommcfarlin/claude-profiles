@@ -29,14 +29,18 @@ Follow these rules for every task. If a user asks you to "just make it work", th
 
 ## Set up a profile for a user
 
-1. Ask for the profile name, for example `work`.
-2. Run `./create-profile.sh <name> --dry-run`. Show the output to the user.
-3. If the output says that the config dir exists, tell the user. The profile will use that dir as it is, together with any CLI sessions in it.
-4. Run `./create-profile.sh <name>`.
-5. Run `open "$HOME/Applications/Claude <Name>.app"`.
-6. Make sure that the new instance runs. Find it with `pgrep -fl -- "--user-data-dir=.*Claude-<Name>"`. Make sure that `ps eww -p <pid>` shows `CLAUDE_CONFIG_DIR=$HOME/.claude-<name>`.
-7. Ask the user to sign in and to confirm the account in the account menu.
-8. Ask the user to start a Code session and send one message. Make sure that a new `.jsonl` file appears under `~/.claude-<name>/projects/` and not under `~/.claude/projects/`.
+A user can start this with the quick-start prompt in `README.md`.
+
+1. If the repository is not on the Mac yet, clone it with `git clone https://github.com/tommcfarlin/claude-profiles.git`, then `cd` into it. If the user names a folder, clone into that folder.
+2. Make sure that `/Applications/Claude.app` exists and that `uname -s` prints `Darwin`. If not, stop and tell the user.
+3. Ask for the profile name, for example `work`. Tell the user the paths that the name gives: `~/.claude-<name>`, `~/Library/Application Support/Claude-<Name>`, and `~/Applications/Claude <Name>.app`.
+4. Run `./create-profile.sh <name> --dry-run`. Show the output to the user.
+5. If the output says that the config dir exists, tell the user. The profile will use that dir as it is, together with any CLI sessions in it. Find other programs that use it with `ps eww -ax | grep -c "[C]LAUDE_CONFIG_DIR=$HOME/.claude-<name> "` (the brackets keep grep from counting itself). If the count is more than zero, tell the user. Ask the user to keep the name or choose another name.
+6. Run `./create-profile.sh <name>`.
+7. Run `open "$HOME/Applications/Claude <Name>.app"`.
+8. Make sure that the new instance runs. Find it with `pgrep -fl -- "--user-data-dir=.*Claude-<Name>"`. Make sure that `ps eww -p <pid>` shows `CLAUDE_CONFIG_DIR=$HOME/.claude-<name>`.
+9. Ask the user to sign in in the new window with the sign-in code, not the link. Then ask the user to confirm the account in the account menu.
+10. Ask the user to start a Code session and send one message. Make sure that a new `.jsonl` file appears under `~/.claude-<name>/projects/` and not under `~/.claude/projects/`.
 
 ## Change the scripts
 

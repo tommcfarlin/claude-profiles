@@ -1,5 +1,15 @@
 # claude-profiles
 
+> **Quick start with Claude.** Paste this prompt into Claude Code, or into the Code tab of Claude Desktop, on your Mac:
+>
+> ```text
+> Set up a new Claude Desktop profile on this Mac with
+> https://github.com/tommcfarlin/claude-profiles.
+> Clone the repository, read AGENTS.md, and follow its setup steps.
+> ```
+>
+> Claude asks you for a profile name, shows a dry run, builds the launcher, and stops for you to sign in.
+
 Run more than one Claude Desktop instance on one Mac. Each instance has its own sign-in, its own Claude Code sessions, and its own configuration. For example, you can keep a personal instance and a work instance open next to each other.
 
 The scripts do not change `/Applications/Claude.app`. They build a small launcher app for each profile. The launcher opens a new Claude Desktop instance with two separate directories:
