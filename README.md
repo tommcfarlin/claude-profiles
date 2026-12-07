@@ -1,0 +1,97 @@
+# claude-profiles
+
+Run more than one Claude Desktop instance on one Mac. Each instance has its own sign-in, its own Claude Code sessions, and its own configuration. For example, you can keep a personal instance and a work instance open next to each other.
+
+The scripts do not change `/Applications/Claude.app`. They build a small launcher app for each profile. The launcher opens a new Claude Desktop instance with two separate directories:
+
+- `CLAUDE_CONFIG_DIR`: the Claude Code configuration directory. Sessions, configuration files, and plugins go here.
+- `--user-data-dir`: the Electron data directory (the folder where the desktop app keeps its sign-in, cookies, and window state).
+
+| Profile | Launcher | Configuration directory | Electron data directory |
+|---|---|---|---|
+| default | `/Applications/Claude.app` | `~/.claude` | `~/Library/Application Support/Claude` |
+| `work` | `~/Applications/Claude Work.app` | `~/.claude-work` | `~/Library/Application Support/Claude-Work` |
+
+## Requirements
+
+- macOS on Apple Silicon or Intel. Tested on macOS 27.2.1 (Apple Silicon) with Claude Desktop 18.35363.2.
+- Claude Desktop in `/Applications/Claude.app`.
+- The Xcode Command Line Tools, for the tinted launcher icon only (`xcode-select --install`). Without them, the launcher keeps the default AppleScript icon.
+
+## Create a profile
+
+1. Preview the commands:
+
+   ```bash
+   ./create-profile.sh work --dry-run
+   ```
+
+2. Create the launcher:
+
+   ```bash
+   ./create-profile.sh work
+   ```
+
+3. Open "Claude Work" from Spotlight or `~/Applications`.
+4. Sign in inside the new window. Use the sign-in code, not the sign-in link. The link can return to the wrong instance, because all instances handle the same `claude://` links.
+
+The script prints each command before it runs it. If the configuration directory or the Electron data directory exists, the profile uses it as it is. The script does not overwrite an existing launcher unless you add `--force`.
+
+Options:
+
+| Option | Effect |
+|---|---|
+| `--dry-run` | Print the commands, but do not run them. |
+| `--force` | Replace an existing launcher for this profile. |
+| `--hue <degrees>` | Hue shift for the launcher icon. The default is 150 (green). |
+| `--no-icon` | Keep the default AppleScript applet icon. |
+| `--claude-app <path>` | Use a Claude.app at another path. |
+| `--launcher-dir <dir>` | Put the launcher in another folder. |
+
+## Use the same profile from the CLI
+
+Claude Code in Terminal can use the same configuration directory:
+
+```bash
+CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude
+```
+
+The CLI needs its own sign-in for that configuration directory, separate from the desktop sign-in. After you sign in, `/resume` in the desktop Code tab lists the CLI sessions for that profile.
+
+## Known limitations
+
+- The Dock shows the standard Claude icon and the name "Claude" for every instance. The Dock reads the icon and name from the running app, which is always `/Applications/Claude.app`. The launcher closes after it opens Claude, so its tinted icon shows only in Spotlight and Finder. A different Dock icon needs a modified copy of Claude.app. That breaks Anthropic's code signature, which can break Keychain access, auto-update, and notifications. These scripts do not do that.
+- All instances have the same bundle ID (`com.anthropic.claudefordesktop`). Quit an instance with Cmd+Q in its own window, or by its process ID. Do not quit by app name, for example `osascript -e 'quit app "Claude"'`, because that can close a different instance.
+- The desktop app and the CLI each need a sign-in for each profile.
+- The launcher depends on the Electron `--user-data-dir` option and on the `CLAUDE_CONFIG_DIR` environment variable. A Claude Desktop update can change how the app reads them. After an update, make sure that a new session file appears in the profile's `projects` folder and not in `~/.claude/projects`.
+- The launcher has an ad hoc signature (a local signature with no developer identity). macOS runs it because you built it on this Mac. If you copy the launcher to another Mac, Gatekeeper can block it. Build it again on that Mac.
+
+## Remove a profile
+
+Remove only the launcher:
+
+```bash
+./remove-profile.sh work
+```
+
+Remove the launcher, the configuration directory, the Electron data directory, and the CLI Keychain item:
+
+```bash
+./remove-profile.sh work --purge
+```
+
+If the profile's instance is running, the script stops. Quit the instance with Cmd+Q first. `--purge` asks you to type the profile name before it deletes anything. If you also use the configuration directory with the CLI, `--purge` deletes those sessions and configuration files too.
+
+## How it works
+
+The launcher is an AppleScript applet that `osacompile` builds. It runs one command:
+
+```bash
+open -n -a /Applications/Claude.app \
+  --env CLAUDE_CONFIG_DIR="$HOME/.claude-work" \
+  --args --user-data-dir="$HOME/Library/Application Support/Claude-Work"
+```
+
+If another Claude instance is running, `open -n` still starts a new instance. `--env` sets `CLAUDE_CONFIG_DIR` for the new instance and for the Claude Code processes it starts. `--user-data-dir` gives the instance its own Electron data directory, so its sign-in and window state are separate.
+
+For the icon, `lib/tint-icon.swift` reads the Claude icon, shifts its hue, and writes an `.iconset`. The script puts the icon in the launcher, removes the applet's default icon catalog, and signs the launcher again ad hoc.
