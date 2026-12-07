@@ -68,6 +68,44 @@ CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude
 
 The CLI needs its own sign-in for that configuration directory, separate from the desktop sign-in. After you sign in, `/resume` in the desktop Code tab lists the CLI sessions for that profile.
 
+## Send claude:// links to the right instance (optional)
+
+Connector sign-ins and some other flows end with a `claude://` link, for example `claude://claude.ai/mcp-auth-callback/sdk?...`. macOS gives each `claude://` link to one Claude instance only, and that is usually the default instance. If you started the flow in another profile, the link goes to the wrong window.
+
+Claude Router fixes this. It is a small background app that becomes the handler for `claude://` links. When a link arrives, it does one of three things:
+
+- If one Claude instance runs, it sends the link to that instance.
+- If two or more instances run, it asks "Open this link in which Claude?" and sends the link to the instance that you choose.
+- If no instance runs, it opens Claude.app with the link.
+
+The dialog shows the path of the link, but not its query, because the query can hold sign-in codes. The router does not change Claude.app.
+
+Install the router. It needs the Xcode Command Line Tools:
+
+```bash
+./install-router.sh --dry-run
+```
+
+```bash
+./install-router.sh
+```
+
+The script builds `~/Applications/Claude Router.app`, saves the current `claude://` handler to `~/Library/Application Support/claude-profiles/previous-claude-handler`, and makes the router the handler.
+
+Show the current handler:
+
+```bash
+swift router/url-handler.swift get
+```
+
+If a Claude Desktop update takes the handler back, run `./install-router.sh` again.
+
+Remove the router and restore the previous handler:
+
+```bash
+./uninstall-router.sh
+```
+
 ## Known limitations
 
 - The Dock shows the standard Claude icon and the name "Claude" for every instance. The Dock reads the icon and name from the running app, which is always `/Applications/Claude.app`. The launcher closes after it opens Claude, so its tinted icon shows only in Spotlight and Finder. A different Dock icon needs a modified copy of Claude.app. That breaks Anthropic's code signature, which can break Keychain access, auto-update, and notifications. These scripts do not do that.

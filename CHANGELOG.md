@@ -4,6 +4,13 @@ All notable changes to this project are in this file. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Claude Router (`router/`), an optional handler for `claude://` links. It sends each link to the Claude instance that you choose, so connector sign-ins reach the right profile.
+- `install-router.sh` builds the router, saves the current `claude://` handler, and makes the router the handler.
+- `uninstall-router.sh` restores the saved handler and removes the router.
+- `router/url-handler.swift` shows or sets the `claude://` handler.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

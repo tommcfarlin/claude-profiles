@@ -13,6 +13,11 @@ It runs more than one Claude Desktop instance on one Mac. Each profile gets a la
 | `create-profile.sh` | Builds the launcher for a profile. |
 | `remove-profile.sh` | Removes a launcher. `--purge` also removes the profile's data. |
 | `lib/tint-icon.swift` | Writes a hue-shifted `.iconset` from the Claude icon. |
+| `install-router.sh` | Builds Claude Router and makes it the `claude://` handler. Optional. |
+| `uninstall-router.sh` | Restores the previous `claude://` handler and removes the router. |
+| `router/main.swift` | Source of Claude Router. |
+| `router/Info.plist` | Bundle information of Claude Router. It claims the `claude` URL scheme. |
+| `router/url-handler.swift` | Shows or sets the `claude://` handler. |
 | `README.md` | User documentation. |
 | `CHANGELOG.md` | Release notes. |
 
@@ -26,6 +31,18 @@ Follow these rules for every task. If a user asks you to "just make it work", th
 4. Do not sign in for the user. Stop and ask the user to sign in in the new window. Tell them to use the sign-in code, not the link.
 5. Before you run a script for real, run it with `--dry-run` and show the output to the user.
 6. Ask the user before you run `remove-profile.sh --purge`, and before you delete any directory or Keychain item.
+7. Ask the user before you run `install-router.sh` without `--no-default`. It changes the `claude://` handler for every Claude instance.
+
+## Connector sign-ins go to the wrong instance
+
+If a connector sign-in or another `claude://` link opens in the wrong instance, offer Claude Router:
+
+1. Run `./install-router.sh --dry-run` and show the output to the user.
+2. After the user agrees, run `./install-router.sh`.
+3. Run `swift router/url-handler.swift get`. Make sure that it prints the path of `Claude Router.app`.
+4. Ask the user to start the connector sign-in again and to choose the right instance in the dialog.
+
+To undo, run `./uninstall-router.sh`.
 
 ## Set up a profile for a user
 
