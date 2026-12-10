@@ -88,6 +88,13 @@ if pgrep -f -- "--user-data-dir=$DATA_DIR" >/dev/null 2>&1; then
   die "the \"$TITLE\" instance is running. Quit it with Cmd+Q in its own window, then run this again."
 fi
 
+# A launcher made with "create-profile.sh --default" opens the default
+# instance. Its profile has no directories of its own, so --purge stops here.
+if [ "$PURGE" -eq 1 ] && [ -e "$LAUNCHER/Contents/Info.plist" ] &&
+  /usr/libexec/PlistBuddy -c "Print :ClaudeProfilesDefault" "$LAUNCHER/Contents/Info.plist" >/dev/null 2>&1; then
+  die "$LAUNCHER opens the default instance. Run this again without --purge to remove only the launcher."
+fi
+
 if [ -e "$LAUNCHER" ]; then
   run rm -rf "$LAUNCHER"
 else

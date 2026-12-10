@@ -4,6 +4,22 @@ All notable changes to this project are in this file. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- `create-profile.sh --default` makes a launcher for the default instance. The launcher starts the default instance while another profile runs, and keeps the default directories.
+- `ClaudeRouter --list` prints the running instances. `ClaudeRouter --route <url> --choose <name>` routes a link without the dialog. `--dry-run` sends nothing.
+- `tests/router-test.sh` tests the router end to end with fake Claude instances. It does not touch real instances.
+
+### Fixed
+
+- The default instance did not start from the Dock, Spotlight, or Finder while a profile instance ran. macOS brought the profile instance to the front instead. Use a `--default` launcher.
+
+### Changed
+
+- `remove-profile.sh --purge` stops for a launcher made with `--default`.
+- The router dialog uses a menu instead of one button for each instance, so it works with any number of instances.
+- The router names the default instance after its `--default` launcher, for example "Claude Personal".
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

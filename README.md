@@ -21,12 +21,13 @@ The scripts do not change `/Applications/Claude.app`. They build a small launche
 |---|---|---|---|
 | default | `/Applications/Claude.app` | `~/.claude` | `~/Library/Application Support/Claude` |
 | `work` | `~/Applications/Claude Work.app` | `~/.claude-work` | `~/Library/Application Support/Claude-Work` |
+| `personal --default` (optional) | `~/Applications/Claude Personal.app` | `~/.claude` | `~/Library/Application Support/Claude` |
 
 ## Requirements
 
 - macOS on Apple Silicon or Intel. Tested on macOS 27.2.1 (Apple Silicon) with Claude Desktop 18.35363.2.
 - Claude Desktop in `/Applications/Claude.app`.
-- The Xcode Command Line Tools, for the tinted launcher icon only (`xcode-select --install`). Without them, the launcher keeps the default AppleScript icon.
+- The Xcode Command Line Tools, for the tinted launcher icon, Claude Router, and `tests/router-test.sh` (`xcode-select --install`). Without them, the launcher keeps the default AppleScript icon.
 
 ## Create a profile
 
@@ -52,11 +53,24 @@ Options:
 | Option | Effect |
 |---|---|
 | `--dry-run` | Print the commands, but do not run them. |
+| `--default` | Make a launcher for the default instance. It keeps `~/.claude` and `~/Library/Application Support/Claude`. |
 | `--force` | Replace an existing launcher for this profile. |
 | `--hue <degrees>` | Hue shift for the launcher icon. The default is 150 (green). |
 | `--no-icon` | Keep the default AppleScript applet icon. |
 | `--claude-app <path>` | Use a Claude.app at another path. |
 | `--launcher-dir <dir>` | Put the launcher in another folder. |
+
+## Open the default instance while a profile runs
+
+If a profile instance runs, the Claude icon in the Dock, Spotlight, or Finder brings that instance to the front. It does not start the default instance, because all instances have the same bundle ID. Make a launcher for the default instance:
+
+```bash
+./create-profile.sh personal --default
+```
+
+The launcher runs `open -n -a /Applications/Claude.app`. It uses the default directories, so you keep your sign-in and sessions. `remove-profile.sh` removes this launcher, but it refuses `--purge`.
+
+If you use more than one instance, open each one with its launcher. Do not use the standard Claude icon, because it starts the default instance only when no other instance runs.
 
 ## Use the same profile from the CLI
 
@@ -77,7 +91,7 @@ Without the router, you have to quit the other instances every time you connect 
 Claude Router fixes this. It is a small background app that becomes the handler for `claude://` links. When a link arrives, it does one of three things:
 
 - If one Claude instance runs, it sends the link to that instance.
-- If two or more instances run, it asks "Open this link in which Claude?" and sends the link to the instance that you choose.
+- If two or more instances run, it asks "Open this link in which Claude?" and sends the link to the instance that you choose from a menu. The menu lists every running instance, with no limit on the number. The default instance shows the name of its `--default` launcher, for example "Claude Personal", or "Claude" if it has no launcher.
 - If no instance runs, it opens Claude.app with the link.
 
 The dialog shows the path of the link, but not its query, because the query can hold sign-in codes. The router does not change Claude.app.
@@ -101,6 +115,20 @@ swift router/url-handler.swift get
 ```
 
 If a Claude Desktop update takes the handler back, run `./install-router.sh` again.
+
+Show the instances that the router finds. This sends nothing:
+
+```bash
+"$HOME/Applications/Claude Router.app/Contents/MacOS/ClaudeRouter" --list
+```
+
+Test the router without your real instances:
+
+```bash
+tests/router-test.sh
+```
+
+The test starts fake Claude apps that have their own bundle ID, so the router under test cannot see or send links to a real instance. It does not change the `claude://` handler. It starts six instances, sends a different link to each, and makes sure that only the chosen instance gets each link. To test more instances, set `ROUTER_TEST_PROFILES`, for example `ROUTER_TEST_PROFILES="A B C D E F G H" tests/router-test.sh`.
 
 Remove the router and restore the previous handler:
 

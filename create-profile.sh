@@ -17,6 +17,7 @@ HUE=150
 TINT=1
 DRY_RUN=0
 FORCE=0
+DEFAULT=0
 NAME=""
 
 usage() {
@@ -30,6 +31,10 @@ with these directories:
 
 Options:
   --dry-run            Print the commands, but do not run them.
+  --default            Open the default instance (~/.claude and
+                       ~/Library/Application Support/Claude) in a new window
+                       process. Use it to start the default instance while
+                       another profile runs. The name sets the launcher name only.
   --force              Replace an existing launcher for this profile.
   --hue <degrees>      Hue shift for the launcher icon (default: 150).
   --no-icon            Keep the default AppleScript applet icon.
@@ -40,6 +45,7 @@ Options:
 Example:
   ./create-profile.sh work --dry-run
   ./create-profile.sh work
+  ./create-profile.sh personal --default
 EOF
 }
 
@@ -60,6 +66,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
     --force) FORCE=1 ;;
+    --default) DEFAULT=1 ;;
     --no-icon) TINT=0 ;;
     --hue) shift; HUE="${1:-}" ;;
     --claude-app) shift; CLAUDE_APP="${1:-}" ;;
@@ -112,16 +119,23 @@ done
 
 note "Profile:        $SLUG"
 note "Launcher:       $LAUNCHER"
-note "Config dir:     $CONFIG_DIR"
-note "Electron data:  $DATA_DIR"
+if [ "$DEFAULT" -eq 1 ]; then
+  note "Config dir:     ~/.claude (default, not changed)"
+  note "Electron data:  ~/Library/Application Support/Claude (default, not changed)"
+else
+  note "Config dir:     $CONFIG_DIR"
+  note "Electron data:  $DATA_DIR"
+fi
 [ "$DRY_RUN" -eq 1 ] && note "Mode:           dry run (nothing changes)"
 note ""
 
-if [ -d "$CONFIG_DIR" ]; then
-  note "note: $CONFIG_DIR exists. The profile will use it as it is."
-fi
-if [ -d "$DATA_DIR" ]; then
-  note "note: $DATA_DIR exists. The profile will use it as it is."
+if [ "$DEFAULT" -eq 0 ]; then
+  if [ -d "$CONFIG_DIR" ]; then
+    note "note: $CONFIG_DIR exists. The profile will use it as it is."
+  fi
+  if [ -d "$DATA_DIR" ]; then
+    note "note: $DATA_DIR exists. The profile will use it as it is."
+  fi
 fi
 
 if [ -e "$LAUNCHER" ]; then
@@ -136,9 +150,19 @@ run mkdir -p "$LAUNCHER_DIR"
 
 # AppleScript source. The \" pairs become literal quotes, so the shell that
 # "do shell script" starts receives quoted paths.
-APPLESCRIPT="do shell script \"open -n -a \\\"$CLAUDE_APP\\\" --env CLAUDE_CONFIG_DIR=\\\"$CONFIG_DIR\\\" --args --user-data-dir=\\\"$DATA_DIR\\\"\""
+# With --default, the launcher sets no directories, so Claude uses the default
+# ones. "open -n" still starts a new instance when another profile runs.
+if [ "$DEFAULT" -eq 1 ]; then
+  APPLESCRIPT="do shell script \"open -n -a \\\"$CLAUDE_APP\\\"\""
+else
+  APPLESCRIPT="do shell script \"open -n -a \\\"$CLAUDE_APP\\\" --env CLAUDE_CONFIG_DIR=\\\"$CONFIG_DIR\\\" --args --user-data-dir=\\\"$DATA_DIR\\\"\""
+fi
 note "AppleScript: $APPLESCRIPT"
 run osacompile -o "$LAUNCHER" -e "$APPLESCRIPT"
+if [ "$DEFAULT" -eq 1 ]; then
+  # remove-profile.sh reads this key and refuses --purge for this launcher.
+  run /usr/libexec/PlistBuddy -c "Add :ClaudeProfilesDefault bool true" "$LAUNCHER/Contents/Info.plist"
+fi
 
 if [ "$TINT" -eq 1 ]; then
   if command -v swift >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1; then
@@ -168,6 +192,10 @@ fi
 
 note ""
 note "Done. Open \"Claude $TITLE\" from Spotlight or $LAUNCHER_DIR."
-note "Sign in inside the new window. The sign-in code is more reliable than the link."
-note "To use the same profile from the CLI:"
-note "  CLAUDE_CONFIG_DIR=\"$CONFIG_DIR\" claude"
+if [ "$DEFAULT" -eq 1 ]; then
+  note "The launcher opens the default instance with its current sign-in and sessions."
+else
+  note "Sign in inside the new window. The sign-in code is more reliable than the link."
+  note "To use the same profile from the CLI:"
+  note "  CLAUDE_CONFIG_DIR=\"$CONFIG_DIR\" claude"
+fi
